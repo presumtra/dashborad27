@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tablero Presupuestario 2026 - Ministerio de Transporte</title>
+  <title>Tablero Presupuestario 2027 - Ministerio de Transporte</title>
   <link rel="shortcut icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfeO9pkB_PftWSLUnaeI-KNpT_RJORP12Xon1HXdmAMA&s" type="image/vnd.microsoft.icon">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -40,7 +40,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-sky-900/60 text-sky-300 border border-sky-700/50">Presupuesto 2026</span>
+              <span class="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-sky-900/60 text-sky-300 border border-sky-700/50">Presupuesto 2027</span>
               <h1 class="text-lg font-bold tracking-tight text-white leading-none">Ministerio de Transporte (MTRA)</h1>
             </div>
             <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
@@ -546,7 +546,7 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold tracking-wide uppercase">VRM</span>
-        <span>Ministerio de Transporte (MTRA) — Tablero de Control y Análisis Presupuestario | Presupuesto 2026</span>
+        <span>Ministerio de Transporte (MTRA) — Tablero de Control y Análisis Presupuestario | Presupuesto 2027</span>
       </div>
       <div class="flex items-center gap-3 text-slate-400 text-[11px]">
         <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">v26.0</span>
@@ -1304,7 +1304,7 @@
     function exportToExcel() {
       const rows = calculateAperturaRows(activeFilteredRecords);
       const data = [
-        ['MINISTERIO DE TRANSPORTE (MTRA) - TABLERO PRESUPUESTARIO 2026'],
+        ['MINISTERIO DE TRANSPORTE (MTRA) - TABLERO PRESUPUESTARIO 2027'],
         ['Fecha de Corte:', DB.fechaCorte],
         ['Filtro Activo:', document.getElementById('filter-active-desc').textContent],
         [],
@@ -1350,7 +1350,7 @@
 // CONEXIÓN CON GOOGLE SHEETS Y GESTIÓN DE CACHÉ CON EXPIRACIÓN
 // ================================================================
 const API_PARAMETRIZADO_URL = "https://script.google.com/macros/s/AKfycbwU6UrQmCyf2GvQP8Ct39XKea3t_mgpAPpigWp3DUzGxcACTg0bugxroEPHZrNfHksfCA/exec";
-const API_RECURSOS_URL = "https://script.google.com/macros/s/AKfycbyregLw1JGw4h3SfS0rabNpWqWFRF_n7gbFqaxCZTN89DxmA6WuQnpnh8UsTUWHO4WX/exec";
+const API_RECURSOS_URL = "https://script.google.com/macros/s/AKfycbyVErTpBZw-w9jMMPaol6sCeEuMIGibPpPNp-Gclww1uN0P8GpbrgognALc-95Z1QVTPQ/exec";
 
 // Claves de almacenamiento local
 const CACHE_KEY_PARAM = "app_dashboard_param";

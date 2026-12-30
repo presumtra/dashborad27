@@ -1631,13 +1631,9 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
 
     function normalizarRegistroRecurso(r) {
       return {
-        recurso: String(r.recurso || '').trim(),
-        destino: String(r.destino || 'Ministerio').trim(),
         fecha: normalizarFechaRecurso(r.fecha),
-        cuentaBancaria: String(r.cuentaBancaria ?? '').trim(),
         fuente: String(r.fuente ?? '').trim(),
         rubroAfectado: String(r.rubroAfectado ?? '').trim(),
-        operacion: String(r.operacion ?? '').trim(),
         importe: Number(r.importe) || 0
       };
     }
@@ -1667,15 +1663,11 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
     function calcularEstructuraRecursosDesdeParametrizado() {
       const r133 = DB.records.filter(r => r.rubro === 133);
       const r134 = DB.records.filter(r => r.rubro === 134);
-      const esProsevitra = r => r.inc === 5 && r.pp === 3 && r.pparc === 3 && r.psub === 50;
-      const r134pro = r134.filter(esProsevitra);
-      const r134min = r134.filter(r => !esProsevitra(r));
       const suma = (lst, campo) => lst.reduce((acc, r) => acc + r[campo], 0);
 
       RECURSOS_ESTRUCTURA = {
         licencias: { vig: suma(r133, 'vig'), dev: suma(r133, 'dev') },
-        multasMin: { vig: suma(r134min, 'vig'), dev: suma(r134min, 'dev') },
-        multasPro: { vig: suma(r134pro, 'vig'), dev: suma(r134pro, 'dev') }
+        multas: { vig: suma(r134, 'vig'), dev: suma(r134, 'dev') }
       };
     }
 
@@ -1705,9 +1697,8 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
       const filtrados = getRecursosFiltrados();
 
       const licencias = filtrados.filter(r => r.recurso === 'TASA POR SERVICIOS -').reduce((a, r) => a + r.importe, 0);
-      const multasMin = filtrados.filter(r => r.recurso === 'LEY 13.927 - CODIGO' && r.destino === 'Ministerio').reduce((a, r) => a + r.importe, 0);
-      const multasPro = filtrados.filter(r => r.recurso === 'LEY 13.927 - CODIGO' && r.destino === 'PROSEVITRA').reduce((a, r) => a + r.importe, 0);
-      const total = licencias + multasMin + multasPro;
+      const multas = filtrados.filter(r => r.recurso === 'LEY 13.927 - CODIGO' && r.destino === 'Ministerio').reduce((a, r) => a + r.importe, 0);
+      const total = licencias + multas;
 
       document.getElementById('rec-kpi-licencias').textContent = fmtMoney(licencias);
       document.getElementById('rec-kpi-multas-min').textContent = fmtMoney(multasMin);
@@ -1723,9 +1714,8 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
       filtrados.forEach(r => {
         const mes = r.fecha.slice(0, 7);
         if (!porMes[mes]) porMes[mes] = { licencias: 0, multasMin: 0, multasPro: 0 };
-        if (r.recurso === 'TASA POR SERVICIOS -') porMes[mes].licencias += r.importe;
-        else if (r.recurso === 'LEY 13.927 - CODIGO' && r.destino === 'Ministerio') porMes[mes].multasMin += r.importe;
-        else if (r.recurso === 'LEY 13.927 - CODIGO' && r.destino === 'PROSEVITRA') porMes[mes].multasPro += r.importe;
+        if (r.rubroAfectado === 133) porMes[mes].licencias += r.importe;
+        else if (r.rubroAfectado === 134) porMes[mes].multasn += r.importe;
       });
       const meses = Object.keys(porMes).sort();
       const nombresCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -1742,8 +1732,7 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
           labels: labelsMeses,
           datasets: [
             { label: 'Licencias', data: meses.map(m => porMes[m].licencias / 1000000), backgroundColor: 'rgba(23, 142, 159, 0.85)', borderRadius: 6 },
-            { label: 'Multas Ministerio', data: meses.map(m => porMes[m].multasMin / 1000000), backgroundColor: 'rgba(117, 22, 85, 0.85)', borderRadius: 6 },
-            { label: 'Multas PROSEVITRA', data: meses.map(m => porMes[m].multasPro / 1000000), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
+            { label: 'Multas', data: meses.map(m => porMes[m].multas / 1000000), backgroundColor: 'rgba(117, 22, 85, 0.85)', borderRadius: 6 }
           ]
         },
         options: {
@@ -1762,10 +1751,10 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
       chartRecursosDoughnutInstance = new Chart(ctxDoughnut, {
         type: 'doughnut',
         data: {
-          labels: ['Licencias', 'Multas Ministerio', 'Multas PROSEVITRA'],
+          labels: ['Licencias', 'Multas'],
           datasets: [{
-            data: [totales.licencias, totales.multasMin, totales.multasPro],
-            backgroundColor: ['#178e9f', '#751655', '#10b981'],
+            data: [totales.licencias, totales.multas],
+            backgroundColor: ['#178e9f', '#751655'],
             borderWidth: 2,
             borderColor: '#ffffff'
           }]
@@ -1787,9 +1776,9 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
       const filas = [
         {
           nombre: 'Recaudación Total',
-          vig: e.licencias.vig + e.multasMin.vig + e.multasPro.vig,
+          vig: e.licencias.vig + e.multas.vig,
           rec: totales.total,
-          dev: e.licencias.dev + e.multasMin.dev + e.multasPro.dev,
+          dev: e.licencias.dev + e.multas.dev,
           nivel: 0
         },
         {
@@ -1801,24 +1790,10 @@ document.addEventListener('DOMContentLoaded', cargarDatosIniciales);
         },
         {
           nombre: 'Recaudación Multas',
-          vig: e.multasMin.vig + e.multasPro.vig,
-          rec: totales.multasMin + totales.multasPro,
-          dev: e.multasMin.dev + e.multasPro.dev,
-          nivel: 1
-        },
-        {
-          nombre: 'Multas Afectación Ministerio',
-          vig: e.multasMin.vig,
-          rec: totales.multasMin,
+          vig: e.multas.vig,
+          rec: totales.multas,
           dev: e.multasMin.dev,
-          nivel: 2
-        },
-        {
-          nombre: 'Multas Afectación PROSEVITRA',
-          vig: e.multasPro.vig,
-          rec: totales.multasPro,
-          dev: e.multasPro.dev,
-          nivel: 2
+          nivel: 1
         }
       ];
 
